@@ -5,7 +5,7 @@ from gameorbit import find_available_port
 
 
 def test_version():
-    assert gameorbit.__version__ == "0.6.5"
+    assert gameorbit.__version__ == "0.7.0"
 
 
 def test_find_available_port_returns_free_port():

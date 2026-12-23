@@ -1,3 +1,63 @@
+## 0.7.0 — Dashboard redesign (animated, glass, "premium" feel)
+
+Purely front-end. No API, packaging or game-logic changes; the same five games
+and the same `import gameorbit; gameorbit.launch()` entry point.
+
+The dashboard was functional but flat, which is how it was reported: boring to
+look at, nothing that makes you want to open it. It is now a designed product:
+
+- **Animated backdrop:** slow-drifting colour orbs plus a masked grid, drawn
+  with CSS only (compositor-friendly `transform` animation, no JS loop).
+- **Glass surfaces:** sidebar, cards, panels, search and dialogs use
+  backdrop blur with derived borders, so every theme (midnight, ember, forest,
+  light) still controls the palette — nothing is hard-coded past the seven
+  theme variables.
+- **Cards:** staggered entrance, 3D pointer tilt, a spotlight that follows the
+  cursor, cover art that zooms on hover, pulsing "Running" pill, ripple on
+  button press, and a shine sweep across primary buttons.
+- **Featured game:** the game's own cover art now bleeds into the hero panel
+  instead of a flat gradient block.
+- **Typography and rhythm:** tighter heading scale, sticky blurred topbar,
+  uppercase section labels, custom scrollbar and selection colours.
+- **Correct cover aspect ratio:** covers are 16:9 (they always were) and were
+  being cropped by a fixed 152px height; the card now reserves the real ratio
+  so all five covers show their full art. Cards also fit four per row at
+  1440px.
+- **Fixed:** the "Light" theme swatch had invisible text (it painted its own
+  background but inherited the current theme's text colour).
+- **Fixed:** offline/preview mode logged an unhandled rejection from the theme
+  fetch; it now degrades quietly with a hint instead of console noise.
+- **Accessibility:** every animation is disabled under
+  `prefers-reduced-motion: reduce`, focus rings are kept on all controls, and a
+  `@supports` fallback drops the glass effects where `color-mix()` is missing.
+- **Added:** `docs/screenshot-*.png` and a README preview.
+
+Test suite: **209 passed** (unchanged — this release is CSS/JS polish).
+
+## 0.6.7 — Snake speed ramp (eats food → gets faster) + speed HUD
+
+Reported from real play on Windows: "speed is very fast from the start; it
+should start slow and build up as the level goes higher". Confirmed in the
+code — the board ran at a constant speed for the whole match.
+
+- **Fixed (P2, gameplay): Snake had no speed ramp.** `effective_speed` was
+  constant, so a match opened and ended at the same 8 cells/sec. It now opens
+  at 55% of the configured speed and gains 3% per food eaten, reaching the
+  configured speed after ~15 foods and capping at 1.6x (12.8 cells/sec on
+  defaults). Restart, difficulty multiplier, pause and the live speed setting
+  all still behave as before; the ramp resets with the match.
+- **Changed:** the setting is now labelled **"Top speed (cells/sec)"** with a
+  description explaining the 55% start and the 1.6x cap, so the number in the
+  dashboard matches what players actually experience at the end of a run.
+- **Added:** a live speed read-out in the HUD (`Speed 0.55x` plus a small bar),
+  so the ramp is visible while playing instead of something you have to infer.
+  It turns from blue to amber once you pass the configured top speed.
+- Added three regression tests: start speed is below top speed and ramps
+  monotonically, the cap holds, and the ramp resets on restart while still
+  honouring the difficulty multiplier.
+
+Test suite: **209 passed** (was 206).
+
 ## 0.6.5 — Windows restart race + portable process check
 
 Found on real Windows 10 / Python 3.10.0 hardware (`2 failed, 203 passed`).

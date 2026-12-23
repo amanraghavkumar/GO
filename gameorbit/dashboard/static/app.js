@@ -97,6 +97,7 @@ function render() {
   if (state.view === "home" && games.length) {
     const f = games[0];
     featured.innerHTML = `<div class="featured" style="background:${f.cover ? `linear-gradient(120deg,#232c4a,#3a2a5e)` : gradientFor(f.id)}">
+      ${f.cover ? `<img class="featured-art" src="${escapeHtml(f.cover_data || `/api/games/${f.id}/cover`)}" alt="" onerror="this.remove()">` : ""}
       <span class="status">⭐ Featured Game</span><h2>${escapeHtml(f.name)}</h2>
       <p>${escapeHtml(f.description || "")}</p>
       <button class="btn primary" data-play="${escapeHtml(f.id)}">▶ Play ${escapeHtml(f.name)}</button>
@@ -245,7 +246,9 @@ async function loadSavedThemes(gameId) {
 async function loadThemes() {
   const themes = await api("/api/themes");
   $("#theme-list").innerHTML = themes.map((t) =>
-    `<button class="theme-btn" data-theme="${escapeHtml(t.id)}" style="background:${t.variables["--surface-2"]};border-color:${t.variables["--accent"]}">${escapeHtml(t.name)}</button>`).join("");
+    // Paint each swatch in its own theme's colours so a light theme stays
+    // legible while the current theme is dark (and vice versa).
+    `<button class="theme-btn" data-theme="${escapeHtml(t.id)}" style="background:${t.variables["--surface-2"]};color:${t.variables["--text"]};border-color:${t.variables["--accent"]}">${escapeHtml(t.name)}</button>`).join("");
 }
 function refresh() { loadState().catch((e) => toast(e.message)); }
 
@@ -370,6 +373,102 @@ function connectWs() {
     if (msg.type.startsWith("game_")) refresh();
   };
 }
-loadThemes().catch(console.error);
+// Preview/offline mode (sandboxed iframe, no network) cannot reach these
+// endpoints. That is expected, not an error: the bootstrap embed already
+// rendered the page, so fail quietly instead of polluting the console.
+loadThemes().catch(() => {
+  const list = $("#theme-list");
+  if (list && !list.children.length) {
+    list.innerHTML = `<p class="muted">Theme swatches appear when the dashboard server is reachable.</p>`;
+  }
+});
 loadState().catch((e) => toast(e.message));
 connectWs();
+
+/* ==========================================================================
+   Motion layer — purely decorative. Every piece is skipped when the user has
+   prefers-reduced-motion set, and none of it touches state or the API.
+   ========================================================================== */
+(function initMotion() {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  /* --- 1. soft glow that follows the cursor across the page --------------- */
+  const glow = document.createElement("div");
+  glow.id = "cursor-glow";
+  glow.setAttribute("aria-hidden", "true");
+  document.body.appendChild(glow);
+
+  if (!reduceMotion && finePointer) {
+    let frame = null;
+    let x = 0, y = 0;
+    window.addEventListener("pointermove", (e) => {
+      x = e.clientX; y = e.clientY;
+      document.body.classList.add("has-cursor");
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        glow.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+        frame = null;
+      });
+    }, { passive: true });
+  }
+
+  /* --- 2. stagger the card entrance, and re-stagger after every re-render - */
+  const grid = document.getElementById("grid");
+  const stampCards = () => {
+    if (!grid) return;
+    Array.from(grid.children).forEach((el, i) => {
+      el.style.setProperty("--i", String(Math.min(i, 12)));
+    });
+  };
+  stampCards();
+  if (grid) new MutationObserver(stampCards).observe(grid, { childList: true });
+
+  /* --- 3. card tilt + spotlight that follows the pointer ------------------ */
+  if (!reduceMotion && finePointer) {
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest && e.target.closest(".card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--ry", ((px - 0.5) * 7).toFixed(2) + "deg");
+      card.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+    }, { passive: true });
+
+    document.addEventListener("pointerout", (e) => {
+      const card = e.target.closest && e.target.closest(".card");
+      if (!card || card.contains(e.relatedTarget)) return;
+      card.style.setProperty("--ry", "0deg");
+      card.style.setProperty("--rx", "0deg");
+    }, { passive: true });
+  }
+
+  /* --- 4. ripple on button press ----------------------------------------- */
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest && e.target.closest(".btn");
+    if (!btn || reduceMotion) return;
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height);
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.style.width = ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - r.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - r.top - size / 2}px`;
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  }, { passive: true });
+
+  /* --- 5. animate the view title when it changes -------------------------- */
+  const title = document.getElementById("view-title");
+  if (title && !reduceMotion) {
+    new MutationObserver(() => {
+      title.classList.remove("swap");
+      void title.offsetWidth;           // restart the animation
+      title.classList.add("swap");
+    }).observe(title, { childList: true, characterData: true, subtree: true });
+  }
+})();

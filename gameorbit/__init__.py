@@ -20,7 +20,7 @@ import webbrowser
 from dataclasses import dataclass, field
 from pathlib import Path
 
-__version__ = "0.6.5"
+__version__ = "0.7.0"
 
 __all__ = ["__version__", "launch", "LaunchHandle", "GameRegistry", "default_registry"]
 

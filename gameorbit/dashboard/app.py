@@ -188,7 +188,7 @@ def create_app(
         # orphaned game windows behind.
         launcher.stop_all()
 
-    app = FastAPI(title="GameOrbit Dashboard", version="0.6.5", docs_url="/api/docs", lifespan=_lifespan)
+    app = FastAPI(title="GameOrbit Dashboard", version="0.7.0", docs_url="/api/docs", lifespan=_lifespan)
     app.state.registry = registry
     app.state.launcher = launcher
     app.state.hub = hub

@@ -77,6 +77,14 @@ free port if 8765 is busy.
 
 ## Dashboard
 
+![GameOrbit dashboard](docs/screenshot-home.png)
+
+Animated, glassy, and fully themeable — the backdrop, card tilt, spotlight and
+entrance animations are pure CSS/JS and switch themselves off for users with
+`prefers-reduced-motion` set. Four built-in themes ship with it: Midnight,
+Ember, Forest and Light.
+
+
 - **Home** — featured game + all games
 - **Explore Games** — search + category filters
 - **My Games** — favorited + recently played

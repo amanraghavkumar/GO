@@ -157,7 +157,8 @@ def run_game(settings: dict, *, paths=None) -> int:
 
             if game.state == State.PLAYING:
                 accumulator += clock.tick(60) / 1000.0
-                interval = 1.0 / max(1.0, game.config.effective_speed)
+                # Live speed: gentle at the start, faster as food is eaten.
+                interval = 1.0 / max(1.0, game.current_speed)
                 while accumulator >= interval:
                     accumulator -= interval
                     foods_before = game.foods_eaten
@@ -221,6 +222,15 @@ def _render(screen, game: SnakeGame, settings: dict, font, small, high_score: in
             screen.blit(font.render(f"Score: {game.score}", True, (240, 240, 240)), (12, 10))
         if settings.get("show_high_score", True):
             screen.blit(small.render(f"High score: {max(high_score, game.score)}", True, (200, 200, 200)), (12, 42))
+        # Show the ramp so the player can see the snake speeding up as it grows:
+        # 1.00x = configured top speed, 0.55x = how the match starts.
+        factor = game.speed_factor
+        bar_colour = (109, 141, 255) if factor < 1.0 else (255, 196, 92)
+        screen.blit(small.render(f"Speed {factor:.2f}x", True, bar_colour), (12, 74))
+        pygame.draw.rect(screen, (70, 74, 94), pygame.Rect(12, 96, 90, 4), border_radius=2)
+        filled = int(90 * min(1.0, factor / 1.6))
+        if filled:
+            pygame.draw.rect(screen, bar_colour, pygame.Rect(12, 96, filled, 4), border_radius=2)
 
     if game.state == State.READY:
         _overlay(screen, "Ready to play?", "Press an arrow / WASD key or click to start", font, small)

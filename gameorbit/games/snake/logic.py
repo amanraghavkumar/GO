@@ -27,6 +27,13 @@ DIFFICULTY_SPEED_MULT = {"easy": 0.7, "normal": 1.0, "hard": 1.4}
 FOOD_POINTS = 10
 BONUS_POINTS = 25
 
+# Speed ramp. The configured "speed" is the *top* speed, not the starting
+# speed: a match opens gently (START_SPEED_FACTOR of the configured speed) and
+# gets faster with every food eaten, up to MAX_SPEED_FACTOR of it.
+START_SPEED_FACTOR = 0.55
+SPEED_GAIN_PER_FOOD = 0.03
+MAX_SPEED_FACTOR = 1.6
+
 
 @dataclass(frozen=True)
 class SnakeConfig:
@@ -54,7 +61,18 @@ class SnakeConfig:
 
     @property
     def effective_speed(self) -> float:
+        """Top speed for this difficulty (cells/sec)."""
         return self.speed * DIFFICULTY_SPEED_MULT[self.difficulty]
+
+    @property
+    def start_speed(self) -> float:
+        """Speed on the first move (cells/sec) — deliberately gentle."""
+        return self.effective_speed * START_SPEED_FACTOR
+
+    def ramped_speed(self, foods_eaten: int) -> float:
+        """Speed after eating ``foods_eaten`` foods, capped at MAX_SPEED_FACTOR."""
+        factor = START_SPEED_FACTOR + max(0, foods_eaten) * SPEED_GAIN_PER_FOOD
+        return self.effective_speed * min(MAX_SPEED_FACTOR, factor)
 
 
 def config_from_settings(settings: dict) -> SnakeConfig:
@@ -86,6 +104,19 @@ class SnakeGame:
         self.reset()
 
     # -- setup ----------------------------------------------------------
+    @property
+    def speed_factor(self) -> float:
+        """Multiplier applied to the top speed, based on food eaten."""
+        return min(
+            MAX_SPEED_FACTOR,
+            START_SPEED_FACTOR + self.foods_eaten * SPEED_GAIN_PER_FOOD,
+        )
+
+    @property
+    def current_speed(self) -> float:
+        """Live speed in cells/sec — starts slow, ramps up as the snake grows."""
+        return self.config.ramped_speed(self.foods_eaten)
+
     def reset(self, config: SnakeConfig | None = None) -> None:
         if config is not None:
             self.config = config

@@ -122,3 +122,50 @@ def test_bonus_food_spawns_in_bonus_mode():
     plain.foods_eaten = 4
     plain._maybe_spawn_bonus()
     assert plain.bonus_food is None
+
+
+def test_speed_starts_gentle_and_ramps_with_food():
+    """Snake opens slow and speeds up as it grows (regression: was constant)."""
+    from gameorbit.games.snake.logic import (
+        MAX_SPEED_FACTOR,
+        START_SPEED_FACTOR,
+        SnakeGame,
+    )
+
+    game = SnakeGame()
+    top = game.config.effective_speed
+    assert game.current_speed == pytest.approx(top * START_SPEED_FACTOR)
+    assert game.current_speed < top, "match must not open at full speed"
+
+    game.foods_eaten = 5
+    assert game.current_speed > top * START_SPEED_FACTOR
+    game.foods_eaten = 15
+    assert game.current_speed == pytest.approx(top)  # reaches configured speed
+    game.foods_eaten = 500
+    assert game.current_speed == pytest.approx(top * MAX_SPEED_FACTOR)  # capped
+
+
+def test_speed_ramp_is_monotonic_and_resets():
+    from gameorbit.games.snake.logic import SnakeGame
+
+    game = SnakeGame()
+    speeds = []
+    for eaten in range(0, 20):
+        game.foods_eaten = eaten
+        speeds.append(game.current_speed)
+    assert speeds == sorted(speeds), "speed must never decrease as food is eaten"
+
+    game.foods_eaten = 12
+    game.reset()
+    assert game.foods_eaten == 0
+    assert game.current_speed == pytest.approx(game.config.start_speed)
+
+
+def test_speed_ramp_respects_difficulty():
+    from gameorbit.games.snake.logic import SnakeConfig, START_SPEED_FACTOR
+
+    easy = SnakeConfig(difficulty="easy")
+    hard = SnakeConfig(difficulty="hard")
+    assert easy.start_speed == pytest.approx(8.0 * 0.7 * START_SPEED_FACTOR)
+    assert hard.start_speed == pytest.approx(8.0 * 1.4 * START_SPEED_FACTOR)
+    assert easy.start_speed < hard.start_speed

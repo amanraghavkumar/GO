@@ -36,8 +36,10 @@ GAME = GameDefinition(
         SettingDefinition(key="show_grid", label="Show grid", type="boolean", default=True,
                           group="Appearance", description="Draw the board grid lines."),
         # Gameplay
-        SettingDefinition(key="speed", label="Speed (cells/sec)", type="range", default=8,
-                          minimum=1, maximum=30, group="Gameplay"),
+        SettingDefinition(key="speed", label="Top speed (cells/sec)", type="range", default=8,
+                          minimum=1, maximum=30, group="Gameplay",
+                          description="The match starts at 55% of this and speeds up "
+                                      "with every food eaten (up to 1.6x)."),
         SettingDefinition(key="difficulty", label="Difficulty", type="choice", default="normal",
                           options=["easy", "normal", "hard"], group="Gameplay",
                           description="Easy 0.7x, normal 1.0x, hard 1.4x speed."),
