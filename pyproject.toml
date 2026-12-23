@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,39 +8,35 @@ version = "0.7.0"
 description = "A local game-launching platform: import gameorbit, call launch(), and play Python games from a dashboard."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
-authors = [{ name = "Aman Raghav",email = "amanraghav19722@gmail.com"  }]
-
-[project.urls]
-Homepage = "https://github.com/amanraghavkumar/GO"
-Repository = "https://github.com/amanraghavkumar/GO"
-Issues = "hhttps://github.com/amanraghavkumar/GO/issues"
-Changelog = "https://github.com/amanraghavkumar/GO/blob/main/CHANGELOG.md"
-
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aman Raghav", email = "amanraghav19722@gmail.com" }]
 keywords = ["pygame", "games", "dashboard", "launcher"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Topic :: Games/Entertainment",
 ]
-
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "pydantic>=2.6",
 ]
+
+[project.urls]
+Homepage = "https://github.com/amanraghavkumar/GO"
+Repository = "https://github.com/amanraghavkumar/GO"
+Issues = "https://github.com/amanraghavkumar/GO/issues"
+Changelog = "https://github.com/amanraghavkumar/GO/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 games = ["pygame-ce>=2.5,<3"]
