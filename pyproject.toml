@@ -9,7 +9,14 @@ description = "A local game-launching platform: import gameorbit, call launch(),
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "GameOrbit Contributors" }]
+authors = [{ name = "Aman Raghav",email = "amanraghav19722@gmail.com"  }]
+
+[project.urls]
+Homepage = "https://github.com/amanraghavkumar/GO"
+Repository = "https://github.com/amanraghavkumar/GO"
+Issues = "hhttps://github.com/amanraghavkumar/GO/issues"
+Changelog = "https://github.com/amanraghavkumar/GO/blob/main/CHANGELOG.md"
+
 keywords = ["pygame", "games", "dashboard", "launcher"]
 classifiers = [
     "Development Status :: 3 - Alpha",
