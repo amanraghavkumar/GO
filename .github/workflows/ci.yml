@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Supported versions (requires-python >= 3.10).
+        # Every version listed here is verified in CI, not by assumption.
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        os: [ubuntu-latest]
+        include:
+          # Windows/macOS smoke coverage on one modern version only:
+          # full matrix on every OS would quadruple CI time for little gain.
+          - os: windows-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.13"
+
+    env:
+      # Games must run headless in CI (no display).
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install (editable, with games + dev extras)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,games]"
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Import + launch smoke test
+        run: python preflight.py --no-games
+        # preflight verifies: package data (cover art), 5 games discovered,
+        # settings persistence, duplicate-launch guard and clean shutdown.
+
+  package:
+    name: Build wheel and sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip build twine
+      - name: Build
+        run: python -m build
+      - name: Check metadata
+        run: python -m twine check dist/*
+      - name: Verify package data (game covers) shipped
+        run: |
+          python - <<'PY'
+          import glob, tarfile, zipfile, sys
+
+          wheel = glob.glob("dist/*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          covers = [n for n in names if n.endswith(".svg")]
+          print(f"wheel covers: {len(covers)}")
+          for c in sorted(covers):
+              print("  ", c)
+
+          sdist = glob.glob("dist/*.tar.gz")[0]
+          s_covers = [n for n in tarfile.open(sdist).getnames() if n.endswith(".svg")]
+          print(f"sdist covers: {len(s_covers)}")
+
+          if len(covers) < 5 or len(s_covers) < 5:
+              sys.exit("FAIL: game cover art missing from distribution")
+          print("package data OK")
+          PY
+      - name: Install wheel in a clean venv
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/python -m pip install --upgrade pip
+          /tmp/clean/bin/python -m pip install "dist/gameorbit-"*.whl[games]
+          /tmp/clean/bin/python -c "import gameorbit; print('installed', gameorbit.__version__)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*

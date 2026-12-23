@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#faf8ef"/>
+  <g>
+    <rect x="90" y="70" width="100" height="100" rx="8" fill="#eee4da"/>
+    <rect x="200" y="70" width="100" height="100" rx="8" fill="#ede0c8"/>
+    <rect x="310" y="70" width="100" height="100" rx="8" fill="#f2b179"/>
+    <rect x="420" y="70" width="100" height="100" rx="8" fill="#f5955e"/>
+    <rect x="90" y="180" width="100" height="100" rx="8" fill="#f67c5f"/>
+    <rect x="200" y="180" width="100" height="100" rx="8" fill="#f65e3b"/>
+    <rect x="310" y="180" width="100" height="100" rx="8" fill="#edcf72"/>
+    <rect x="420" y="180" width="100" height="100" rx="8" fill="#3c3a32"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
+    <text x="140" y="130" font-size="36" fill="#776e65">2</text>
+    <text x="250" y="130" font-size="36" fill="#776e65">4</text>
+    <text x="360" y="130" font-size="36" fill="#f9f6f2">8</text>
+    <text x="470" y="130" font-size="36" fill="#f9f6f2">16</text>
+    <text x="140" y="240" font-size="36" fill="#f9f6f2">32</text>
+    <text x="250" y="240" font-size="36" fill="#f9f6f2">64</text>
+    <text x="360" y="240" font-size="36" fill="#f9f6f2">128</text>
+    <text x="470" y="240" font-size="36" fill="#f9f6f2">2048</text>
+  </g>
+</svg>

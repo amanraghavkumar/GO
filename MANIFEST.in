@@ -1,0 +1,5 @@
+# Ship every game's bundled cover art in wheel + sdist. New games get
+# their assets included automatically via this glob.
+recursive-include gameorbit/games/*/assets *
+global-exclude *.pyc
+global-exclude __pycache__

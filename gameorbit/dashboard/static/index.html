@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameOrbit Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">🎮 <span>GameOrbit</span></div>
+      <nav id="nav" aria-label="Dashboard sections">
+        <button data-view="home" class="nav-btn active">🏠 Home</button>
+        <button data-view="explore" class="nav-btn">🧭 Explore Games</button>
+        <button data-view="my" class="nav-btn">📚 My Games</button>
+        <button data-view="recent" class="nav-btn">🕘 Recently Played</button>
+        <button data-view="favorites" class="nav-btn">⭐ Favorites</button>
+        <button data-view="settings" class="nav-btn">⚙️ Settings</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="conn-status" class="conn">● connecting…</div>
+        <div class="version">GameOrbit <span id="game-count">0 games</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn" aria-label="Toggle navigation">☰</button>
+        <h1 id="view-title">Home</h1>
+        <div class="search">
+          <input id="search" type="search" placeholder="Search games…" autocomplete="off">
+        </div>
+      </header>
+
+      <section id="welcome"></section>
+      <section id="recent-strip"></section>
+      <section id="featured"></section>
+      <section id="categories" class="chips" aria-label="Category filters"></section>
+      <section id="grid" class="grid"></section>
+
+      <section id="empty" class="empty" hidden>
+        <div class="empty-icon">🎮</div>
+        <h2 id="empty-title">Your game library is empty</h2>
+        <p id="empty-text">No games have been registered yet. When a game is added to the library it will appear here automatically — no configuration needed.</p>
+        <code>import gameorbit<br>gameorbit.launch()</code>
+      </section>
+
+      <section id="settings-view" class="settings-view" hidden>
+        <div class="panel">
+          <h2>🎨 Theme</h2>
+          <p class="muted">Applies instantly and is saved in your preferences.</p>
+          <div id="theme-list" class="theme-list"></div>
+        </div>
+        <div class="panel">
+          <h2>🌐 Dashboard</h2>
+          <label class="row"><span>Open browser when launching</span>
+            <input id="pref-open-browser" type="checkbox">
+          </label>
+        </div>
+        <div class="panel">
+          <h2>🕹️ Game Settings</h2>
+          <p class="muted">Only settings supported by the selected game are shown. They are saved per game.</p>
+          <label>Game
+            <select id="settings-game"></select>
+          </label>
+          <div id="settings-form"></div>
+          <div class="row">
+            <button id="settings-save" class="btn primary">Save settings</button>
+            <button id="settings-reset" class="btn ghost">Reset to defaults</button>
+          </div>
+          <p id="settings-msg" class="muted"></p>
+        </div>
+        <div class="panel" id="saved-themes-panel">
+          <h2>💾 Saved Themes</h2>
+          <p class="muted">Snapshot the current settings as a named theme and load it later. Stored per game in your app data folder.</p>
+          <div class="row">
+            <input id="saved-theme-name" type="text" placeholder="e.g. My Neon Setup" maxlength="40">
+            <button id="saved-theme-save" class="btn primary">Save theme</button>
+          </div>
+          <div id="saved-theme-list" class="theme-list"></div>
+          <p id="saved-theme-msg" class="muted"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="settings-dialog" class="dialog">
+    <form method="dialog"><button class="icon-btn close" aria-label="Close">✕</button></form>
+    <h2 id="dialog-title">Game settings</h2>
+    <div id="dialog-form"></div>
+    <div class="row">
+      <button id="dialog-save" class="btn primary">Save</button>
+      <button id="dialog-reset" class="btn ghost">Reset</button>
+    </div>
+    <p id="dialog-msg" class="muted"></p>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
