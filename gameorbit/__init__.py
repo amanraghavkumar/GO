@@ -1,13 +1,15 @@
 """GameOrbit — a local game-launching platform.
 
-Usage (the only code a user needs)::
+Two ways to use it::
 
     import gameorbit
-    gameorbit.launch()
+    gameorbit.launch()             # the dashboard: pick any game
+    gameorbit.launch("snake")      # one game, no dashboard
+    gameorbit.play("snake")        # same thing, reads better
 
-``launch()`` starts the local dashboard server and opens the default
-browser. No game name is ever required: the dashboard always opens the
-game-selection screen.
+``launch()`` with no argument starts the local dashboard server and opens
+the browser. ``launch("<game-id>")`` skips the dashboard entirely and runs
+that one game with the settings saved from the dashboard.
 """
 
 from __future__ import annotations
@@ -20,9 +22,18 @@ import webbrowser
 from dataclasses import dataclass, field
 from pathlib import Path
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
-__all__ = ["__version__", "launch", "LaunchHandle", "GameRegistry", "default_registry"]
+__all__ = [
+    "__version__",
+    "launch",
+    "play",
+    "list_games",
+    "LaunchHandle",
+    "GameRegistry",
+    "UnknownGameError",
+    "default_registry",
+]
 
 logger = logging.getLogger("gameorbit")
 
@@ -64,19 +75,45 @@ def _run_server(server, url: str, open_browser: bool) -> None:
     server.run()
 
 
+class UnknownGameError(KeyError):
+    """Raised when a game id passed to ``launch()`` is not registered."""
+
+    def __init__(self, game_id: str, available: list[str]) -> None:
+        self.game_id = game_id
+        self.available = available
+        hint = ", ".join(available) if available else "none found"
+        super().__init__(f"Unknown game {game_id!r}. Available: {hint}")
+
+
+def list_games() -> list[str]:
+    """Return the ids of every registered game, e.g. ``["snake", ...]``."""
+    from gameorbit.discovery import discover_games
+    from gameorbit.registry import default_registry
+
+    discover_games()
+    return sorted(game.id for game in default_registry.all())
+
+
 def launch(
+    game: str | None = None,
     host: str = "127.0.0.1",
     port: int = 8765,
     *,
     open_browser: bool = True,
     block: bool = True,
 ):
-    """Start the GameOrbit dashboard and (by default) open the browser.
+    """Start GameOrbit.
 
-    This always opens the game-selection dashboard — never a specific
-    game. Parameters exist only for embedding/testing; the plain
-    ``gameorbit.launch()`` call needs no arguments.
+    ``launch()`` opens the dashboard (pick any game there).
+    ``launch("<game-id>")`` runs that single game directly — no dashboard,
+    no browser, no server — using the settings saved from the dashboard.
+
+    ``block=False`` only applies to dashboard mode; a single game always
+    runs until you close its window.
     """
+    if game is not None:
+        return _play_game(game)
+
     if host not in _LOOPBACK_HOSTS:
         raise ValueError(f"GameOrbit binds to localhost only (got {host!r})")
     if not (1 <= port <= 65535):
@@ -119,3 +156,34 @@ def launch(
     if open_browser:
         webbrowser.open(url, new=2)
     return LaunchHandle(url=url, host=host, port=actual_port, thread=thread, server=server)
+
+
+def _play_game(game_id: str) -> int:
+    """Run one game in this process with its saved settings."""
+    from gameorbit.discovery import discover_games
+    from gameorbit.registry import default_registry
+    from gameorbit.runner import load_entrypoint
+    from gameorbit.settings import GameSettingsManager
+
+    if not isinstance(game_id, str) or not game_id.strip():
+        raise ValueError("game id must be a non-empty string")
+    game_id = game_id.strip().lower()
+
+    discover_games()
+    definition = default_registry.get(game_id)
+    if definition is None:
+        available = sorted(g.id for g in default_registry.all())
+        # Be kind about near-misses: "Snake" works, "snak" suggests snake.
+        close = [g for g in available if g.startswith(game_id[:3])]
+        raise UnknownGameError(game_id, close or available)
+
+    entrypoint = load_entrypoint(definition.entrypoint)
+    settings = GameSettingsManager().get(definition)
+    logger.info("Starting %s (%s)", definition.name, game_id)
+    result = entrypoint(settings)
+    return int(result) if isinstance(result, int) else 0
+
+
+def play(game_id: str) -> int:
+    """Alias for ``launch(game_id)`` — runs one game, no dashboard."""
+    return _play_game(game_id)
