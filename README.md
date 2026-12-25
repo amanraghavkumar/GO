@@ -31,7 +31,6 @@ readiness audit, measured performance, and known limitations.
 
 ```bash
 pip install gameorbit          # dashboard + launcher
-pip install "gameorbit[games]" # + pygame-ce (needed to play any game)
 ```
 
 From a source checkout (development):
@@ -55,8 +54,7 @@ pip install -e ".[dev,games]"  # + pytest / httpx for tests
 - **Linux:** tested (CI + local).
 - **Windows / macOS:** CI smoke-tested on Python 3.13 only. Games need a
   desktop session (they open real windows).
-- The `[games]` extra (pygame-ce) is needed to actually play; the dashboard
-  alone installs without it.
+- pygame-ce is installed automatically with the package.
 - **Testing on exactly Python 3.10.0:** that patch release has a CPython
   dataclass bug (bpo-44649) that makes pytest 9.2.0 crash at startup. The `dev`
   extra pins `pytest<9.2` so the suite still runs; 3.10.1+ is unaffected.
@@ -167,9 +165,7 @@ Settings are stored per game in `~/.local/share/gameorbit/settings/`
 
 ## Troubleshooting
 
-- *Snake window doesn't open*: install pygame-ce — `pip install ".[games]"`.
-- *Game starts but no sound*: sound is synthesised; check the
-  Sound/volume settings. Headless test environments use dummy drivers.
+- *Snake window doesn't open*: make sure pygame-ce is installed: `pip install --force-reinstall pygame-ce`.
 - *Port already in use*: `launch()` picks the next free port automatically.
 
 ## How games are added (later prompts)

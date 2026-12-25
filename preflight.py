@@ -146,8 +146,10 @@ def main() -> int:
         import gameorbit
     except ImportError as exc:
         record("import gameorbit", False, str(exc))
-        print(f"\n{RED}Package install nahi hai. Chalayein: pip install gameorbit[games]{RESET}")
+        
+        print(f"\n{RED}Package install nahi hai. Chalayein: pip install gameorbit{RESET}")
         return 1
+
     record("import gameorbit", True, f"version {gameorbit.__version__}")
     record("__version__ mila", bool(getattr(gameorbit, "__version__", "")),
            gameorbit.__version__)
